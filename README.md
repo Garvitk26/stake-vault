@@ -233,3 +233,4 @@ Built for the **Antigravity x Stellar Builder Track Belt Progression**.
 
 ## 📄 License
 MIT — see LICENSE file
+# stake-vault
