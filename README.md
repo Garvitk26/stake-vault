@@ -5,11 +5,6 @@
 ![Stellar](https://img.shields.io/badge/blockchain-Stellar%20Testnet-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-## 🌐 Live Demo
-**[https://stake-vault.vercel.app](https://stake-vault.vercel.app)**
-
-> Built on **Stellar Testnet** — no real funds used.
-
 ## 📸 Screenshots
 
 > **How to capture:** Visit `/screenshots` in the running app
