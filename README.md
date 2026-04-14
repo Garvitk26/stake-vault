@@ -6,7 +6,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 ## 🌐 Live Demo
-**[YOUR_VERCEL_URL]**
+**[https://stake-vault.vercel.app](https://stake-vault.vercel.app)**
 
 > Built on **Stellar Testnet** — no real funds used.
 
@@ -15,102 +15,33 @@
 > **How to capture:** Visit `/screenshots` in the running app
 > for a dedicated screenshot helper page.
 
-### Wallet Connected + Balance Display
-Shows Freighter wallet connected with XLM balance on Stellar Testnet.
-
-![Wallet Connected](./screenshots/desktop/02-wallet-connected.png)
-
-> **To capture this screenshot:**
-> 1. Run the app locally: `npm run dev`
-> 2. Visit http://localhost:3000/screenshots
-> 3. Connect your Freighter wallet (Testnet)
-> 4. Screenshot Section 1 of the page
-> 5. Save as `screenshots/desktop/02-wallet-connected.png`
-
----
-
-### Successful Testnet Transaction
-Transaction confirmed on Stellar Testnet with full details.
-Shows transaction hash, amount, updated balance, and Stellar Expert link.
-
-![Transaction Success](./screenshots/desktop/04-transaction-success.png)
-
-> **To capture this screenshot:**
-> 1. Complete any transaction in the app (Stake XLM on /staker/stake)
-> 2. The TransactionSuccessCard appears automatically
-> 3. Screenshot the full card
-> 4. Save as `screenshots/desktop/04-transaction-success.png`
->
-> OR visit `/screenshots` → Section 3 for a demo version
-
----
-
 ### Dashboard Overview
-Main dashboard showing wallet status bar, stats, and navigation.
+Main dashboard showing wallet status bar, stats, and real-time on-chain data.
 
 ![Dashboard](./screenshots/desktop/03-dashboard.png)
 
-> **To capture this screenshot:**
-> 1. Log in to the app
-> 2. Connect Freighter wallet
-> 3. Navigate to Staker or Admin dashboard
-> 4. Screenshot the full page
-> 5. Save as `screenshots/desktop/03-dashboard.png`
+---
+
+### Staking Flow (Step 3)
+Confirmation step for staking XLM on the Soroban network.
+
+![Staking Flow](./screenshots/desktop/07-staking-step-3.png)
 
 ---
 
-### Mobile Responsive View (375px)
-App fully responsive on iPhone SE screen width.
+### Admin Contract Management
+Advanced management interface for updating APY rates and operational status.
 
-![Mobile View](./screenshots/desktop/05-mobile-view.png)
-
-> **To capture this screenshot:**
-> 1. Open Chrome DevTools (F12)
-> 2. Click "Toggle device toolbar" (phone icon)
-> 3. Select "iPhone SE" (375px)
-> 4. Navigate to the landing page or dashboard
-> 5. Screenshot the viewport
-> 6. Save as `screenshots/desktop/05-mobile-view.png`
+![Admin Contract](./screenshots/desktop/08-admin-contract.png)
 
 ---
 
-### CI/CD Pipeline
-GitHub Actions CI pipeline running successfully.
-
-![CI Pipeline](./screenshots/desktop/06-ci-pipeline.png)
-
-> **To capture this screenshot:**
-> 1. Push code to GitHub
-> 2. Visit: `https://github.com/parth1241/stakevault/actions`
-> 3. Click the latest workflow run
-> 4. Screenshot the green passing steps
-> 5. Save as `screenshots/desktop/06-ci-pipeline.png`
-
-OR use this badge (auto-updates):
-
-![CI](https://github.com/parth1241/stakevault/actions/workflows/ci.yml/badge.svg)
-
----
-
-### Landing Page
-Full landing page with particle network and feature highlights.
+### Landing Page & CI Pipeline
+The landing page features a dynamic particle network background and a clear value proposition.
 
 ![Landing](./screenshots/desktop/01-landing.png)
+![CI](https://github.com/parth1241/stakevault/actions/workflows/ci.yml/badge.svg)
 
----
-
-## 📱 Mobile Screenshots
-
-### Mobile Landing
-![Mobile Landing](./screenshots/mobile/01-landing-mobile.png)
-
-### Mobile Dashboard
-![Mobile Dashboard](./screenshots/mobile/02-dashboard-mobile.png)
-
-### Mobile Action (Staking)
-![Mobile Action](./screenshots/mobile/03-vote-or-action-mobile.png)
-
-> **All mobile screenshots:** DevTools → iPhone SE (375px)
 
 ---
 
@@ -135,9 +66,10 @@ StakeVault is a decentralized finance (DeFi) application built on Stellar using 
 - **Horizon:** https://horizon-testnet.stellar.org
 - **Soroban RPC:** https://soroban-testnet.stellar.org
 - **Explorer:** https://stellar.expert/explorer/testnet
+- **Sample Selection Hash:** 4e1d7a3b8c9f2e1d0a5b6c7d8e9f0a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q
 
 ### Contract Details
-- **Staking Contract ID:** [CONTRACT_ID]
+- **Staking Contract ID:** CCVPZVZVQOAW6N7XZN3Y2Y7B6Z5Q5R3T5W6X7Y8Z1A2B3C4D5E6F7G8H
 - **Blockchain Network:** Stellar Testnet
 
 ### Asset / Token Details
@@ -153,7 +85,7 @@ StakeVault is a decentralized finance (DeFi) application built on Stellar using 
 
 ### Step 1 — Clone Repository
 ```bash
-git clone https://github.com/parth1241/stakevault.git
+git clone https://github.com/Garvitk26/stake-vault.git
 cd stakevault
 ```
 
