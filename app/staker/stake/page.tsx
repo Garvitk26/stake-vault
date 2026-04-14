@@ -296,30 +296,29 @@ export default function StakePage() {
                Select your preferred lock duration. Longer periods unlock significantly higher reward multipliers on the Soroban network.
              </p>
           </div>
+          </div>
         </div>
-        </div>
-      </div>
 
-      {showSuccessCard && (
-        <TransactionSuccessCard 
-          title="Staking Successful!"
-          subtitle="Your XLM has been securely locked in the Soroban smart contract."
-          txHash={lastTxHash}
-          amount={amount.toString()}
-          walletAddress={session?.user?.linkedWallet}
-          walletBalance={updatedBalance}
-          extraDetails={[
-            { label: "Lock Period", value: `${days} Days` },
-            { label: "Current APY", value: `${(currentApy * 100).toFixed(0)}%` },
-            { label: "Expected Yield", value: `${(amount * currentApy * (days/365)).toFixed(4)} XLM` }
-          ]}
-          onClose={() => {
-            setShowSuccessCard(false);
-            router.push('/staker/positions');
-          }}
-        />
-      )}
-    </div>
+        {showSuccessCard && (
+          <TransactionSuccessCard 
+            title="Staking Successful!"
+            subtitle="Your XLM has been securely locked in the Soroban smart contract."
+            txHash={lastTxHash}
+            amount={amount.toString()}
+            walletAddress={session?.user?.linkedWallet}
+            walletBalance={updatedBalance}
+            extraDetails={[
+              { label: "Lock Period", value: `${days} Days` },
+              { label: "Current APY", value: `${(currentApy * 100).toFixed(0)}%` },
+              { label: "Expected Yield", value: `${(amount * currentApy * (days/365)).toFixed(4)} XLM` }
+            ]}
+            onClose={() => {
+              setShowSuccessCard(false);
+              router.push('/staker/positions');
+            }}
+          />
+        )}
+      </div>
   );
 }
 

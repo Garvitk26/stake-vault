@@ -1,5 +1,5 @@
 import {
-  Server,
+  Horizon,
   Networks,
   Operation,
   TransactionBuilder,
@@ -18,7 +18,7 @@ import {
 const HORIZON_URL = process.env.NEXT_PUBLIC_STELLAR_HORIZON 
   || 'https://horizon-testnet.stellar.org'
 const NETWORK_PASSPHRASE = Networks.TESTNET
-const server = new Server(HORIZON_URL)
+const server = new Horizon.Server(HORIZON_URL)
 
 // ── 1. WALLET SETUP ──────────────────────────────────────────
 
