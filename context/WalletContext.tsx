@@ -3,14 +3,15 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { 
     StellarWalletsKit, 
-    WalletNetwork, 
-    SupportedWallet, 
-    IBrowserWallet 
+    Networks, 
 } from '@creit.tech/stellar-wallets-kit';
+import { FreighterModule } from '@creit.tech/stellar-wallets-kit/modules/freighter';
+import { xBullModule } from '@creit.tech/stellar-wallets-kit/modules/xbull';
+import { AlbedoModule } from '@creit.tech/stellar-wallets-kit/modules/albedo';
+import { HanaModule } from '@creit.tech/stellar-wallets-kit/modules/hana';
 
 interface WalletContextType {
     address: string;
-    walletKit: StellarWalletsKit | null;
     isConnected: boolean;
     isConnecting: boolean;
     error: string | null;
@@ -23,23 +24,23 @@ const WalletContext = createContext<WalletContextType | undefined>(undefined);
 
 export const WalletProvider = ({ children }: { children: React.ReactNode }) => {
     const [address, setAddress] = useState<string>('');
-    const [walletKit, setWalletKit] = useState<StellarWalletsKit | null>(null);
     const [isConnected, setIsConnected] = useState(false);
     const [isConnecting, setIsConnecting] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [kitReady, setKitReady] = useState(false);
 
     useEffect(() => {
-        // Initialize the kit with multiple wallets
-        const kit = new StellarWalletsKit({
-            network: WalletNetwork.TESTNET,
-            allowedWallets: [
-                SupportedWallet.FREIGHTER,
-                SupportedWallet.ALBEDO,
-                SupportedWallet.XBULL,
-                SupportedWallet.HANA,
+        // Initialize the static kit with wallet modules
+        StellarWalletsKit.init({
+            modules: [
+                new FreighterModule(),
+                new xBullModule(),
+                new AlbedoModule(),
+                new HanaModule(),
             ],
+            network: Networks.TESTNET,
         });
-        setWalletKit(kit);
+        setKitReady(true);
 
         // Auto-connect if address exists in localStorage
         const savedAddress = localStorage.getItem('stellar_address');
@@ -50,34 +51,36 @@ export const WalletProvider = ({ children }: { children: React.ReactNode }) => {
     }, []);
 
     const connect = useCallback(async () => {
-        if (!walletKit) return;
+        if (!kitReady) return;
         
         setIsConnecting(true);
         setError(null);
         
         try {
-            const { address: userAddress } = await walletKit.getAddress();
+            // Use the built-in auth modal to let users pick their wallet
+            const { address: userAddress } = await StellarWalletsKit.authModal();
             setAddress(userAddress);
             setIsConnected(true);
             localStorage.setItem('stellar_address', userAddress);
-            localStorage.setItem('connected_wallet', walletKit.selectedWallet || '');
         } catch (err: any) {
             console.error('Wallet connection error:', err);
-            if (err.message?.includes('User rejected')) {
-                setError('Connection rejected by user');
-            } else if (err.message?.includes('not found')) {
-                setError('Extension not found. Please install a Stellar wallet.');
+            const msg = err?.message || String(err);
+            if (msg.includes('closed the modal') || msg.includes('User rejected')) {
+                setError('Connection cancelled by user');
+            } else if (msg.includes('not found') || msg.includes('not connected')) {
+                setError('Wallet extension not found. Please install a Stellar wallet.');
             } else {
-                setError(err.message || 'Failed to connect wallet');
+                setError(msg || 'Failed to connect wallet');
             }
         } finally {
             setIsConnecting(false);
         }
-    }, [walletKit]);
+    }, [kitReady]);
 
     const disconnect = useCallback(() => {
         setAddress('');
         setIsConnected(false);
+        StellarWalletsKit.disconnect();
         localStorage.removeItem('stellar_address');
         localStorage.removeItem('connected_wallet');
     }, []);
@@ -86,7 +89,6 @@ export const WalletProvider = ({ children }: { children: React.ReactNode }) => {
         <WalletContext.Provider 
             value={{ 
                 address, 
-                walletKit, 
                 isConnected, 
                 isConnecting, 
                 error, 
@@ -107,3 +109,4 @@ export const useWallet = () => {
     }
     return context;
 };
+

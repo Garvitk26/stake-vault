@@ -10,9 +10,12 @@ import {
 } from '@stellar/stellar-sdk'
 import { 
   StellarWalletsKit, 
-  WalletNetwork, 
-  SupportedWallet 
+  Networks as KitNetworks,
 } from '@creit.tech/stellar-wallets-kit'
+import { FreighterModule } from '@creit.tech/stellar-wallets-kit/modules/freighter'
+import { xBullModule } from '@creit.tech/stellar-wallets-kit/modules/xbull'
+import { AlbedoModule } from '@creit.tech/stellar-wallets-kit/modules/albedo'
+import { HanaModule } from '@creit.tech/stellar-wallets-kit/modules/hana'
 import { Buffer } from 'buffer'
 
 // Ensure Buffer is available globally for Stellar SDK
@@ -29,16 +32,17 @@ const server = new Horizon.Server(HORIZON_URL)
 
 // ── 2. WALLET HELPERS ──────────────────────────────────────────
 
-export function getKit(): StellarWalletsKit {
-  return new StellarWalletsKit({
-    network: WalletNetwork.TESTNET,
-    allowedWallets: [
-      SupportedWallet.FREIGHTER,
-      SupportedWallet.ALBEDO,
-      SupportedWallet.XBULL,
-      SupportedWallet.HANA,
+export function initKit(): typeof StellarWalletsKit {
+  StellarWalletsKit.init({
+    modules: [
+      new FreighterModule(),
+      new xBullModule(),
+      new AlbedoModule(),
+      new HanaModule(),
     ],
+    network: KitNetworks.TESTNET,
   })
+  return StellarWalletsKit
 }
 
 export function disconnectWallet(): { success: boolean } {
@@ -112,9 +116,10 @@ export async function sendXLM(params: {
 
     if (params.memo) builder.addMemo(Memo.text(params.memo));
     const transaction = builder.setTimeout(30).build();
-    const xdr = transaction.toXDR();
-    const signedXdr = await signTransaction(xdr, { network: 'TESTNET' });
-    const result = await server.submitTransaction(signedXdr);
+    const xdrString = transaction.toXDR();
+    const { signedTxXdr } = await StellarWalletsKit.signTransaction(xdrString, { networkPassphrase: NETWORK_PASSPHRASE });
+    const signedTx = TransactionBuilder.fromXDR(signedTxXdr, NETWORK_PASSPHRASE);
+    const result = await server.submitTransaction(signedTx);
 
     return {
       success: true,

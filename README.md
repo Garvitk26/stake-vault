@@ -64,12 +64,12 @@ StakeVault is a decentralized finance (DeFi) application built on Stellar using 
 - **Sample Selection Hash:** 4e1d7a3b8c9f2e1d0a5b6c7d8e9f0a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q
 
 ### Contract Details
-- **Staking Contract ID:** `CCVPZVZVQOAW6N7XZN3Y2Y7B6Z5Q5R3T5W6X7Y8Z1A2B3C4D5E6F7G8H` (Deploy yours and update this!)
+- **Staking Contract ID:** `CA7CIBGH7AMTUFWUBUSINJAG5P4FDP7KXHLYZRUBSCL4ZF4JIVZJ7AKH`
 - **Blockchain Network:** Stellar Testnet
 
 ### Submission Hashes (Level 2 Required)
-- **Deployed Contract ID:** `[INSERT_YOUR_CONTRACT_ID_HERE]`
-- **Sample Stake Transaction Hash:** `[INSERT_TX_HASH_HERE]`
+- **Deployed Contract ID:** `CA7CIBGH7AMTUFWUBUSINJAG5P4FDP7KXHLYZRUBSCL4ZF4JIVZJ7AKH`
+- **Sample Stake Transaction Hash:** `0ee0c01e2fb0fb95c44572caab533e3299a2eff87c99be12ed80679c60e2d624`
 - **Explorer Link**: [View on Stellar.Expert](https://stellar.expert/explorer/testnet)
 
 ## 🚀 Setup Instructions (Run Locally)

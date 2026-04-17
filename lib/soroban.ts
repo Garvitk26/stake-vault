@@ -2,10 +2,10 @@ import {
   Contract, rpc, TransactionBuilder, Networks,
   BASE_FEE, xdr, nativeToScVal, scValToNative
 } from '@stellar/stellar-sdk'
-import { getKit } from './stellar'
+import { StellarWalletsKit } from '@creit.tech/stellar-wallets-kit'
 
 const rpcServer = new rpc.Server(process.env.NEXT_PUBLIC_SOROBAN_RPC!)
-const contractId = process.env.NEXT_PUBLIC_CONTRACT_ID!
+const contractId = process.env.NEXT_PUBLIC_STAKING_CONTRACT_ID!
 const networkPassphrase = Networks.TESTNET
 
 export async function buildAndSign(sourcePublicKey: string, operation: xdr.Operation) {
@@ -21,8 +21,8 @@ export async function buildAndSign(sourcePublicKey: string, operation: xdr.Opera
       .build();
 
     const preparedTx = await rpcServer.prepareTransaction(tx);
-    const kit = getKit();
-    const { signedTxXdr } = await kit.signTransaction(preparedTx.toXDR());
+    // StellarWalletsKit is now a static class — call signTransaction directly
+    const { signedTxXdr } = await StellarWalletsKit.signTransaction(preparedTx.toXDR());
 
     const response = await rpcServer.sendTransaction(TransactionBuilder.fromXDR(signedTxXdr, networkPassphrase));
 

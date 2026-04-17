@@ -84,19 +84,23 @@ export default function LandingPage() {
 
       {/* Section 2 — Live Staking Ticker */}
       <div className="bg-surface/50 border-y border-border-subtle overflow-hidden py-4">
-        <div className="flex animate-marquee whitespace-nowrap gap-12">
-          {[1,2,3,4,5].map(i => (
-            <div key={i} className="flex gap-12 text-sm font-mono items-center">
-               {mounted && (
-                 <>
-                   <span className="text-text-muted">0x{Math.random().toString(16).slice(2, 6)}...{Math.random().toString(16).slice(2, 6)} staked 500 XLM for 90 days • <span className="text-primary">+12% APY</span></span>
-                   <span className="text-text-muted">Yield claimed: 23.4 XLM • <span className="text-accent-fuchsia">Smart contract confirmed</span></span>
-                   <span className="text-text-muted">Position unlocked: 1,000 XLM + 70 XLM yield withdrawn</span>
-                 </>
-               )}
-            </div>
-          ))}
-        </div>
+        {mounted && (
+          <div className="flex animate-marquee whitespace-nowrap gap-12">
+            {[
+              { addr: '0xa3f1...b7c2', amount: '500', days: '90', apy: '12' },
+              { addr: '0xd4e8...9a1f', amount: '1200', days: '180', apy: '10' },
+              { addr: '0x7b2c...e5d3', amount: '800', days: '60', apy: '8' },
+              { addr: '0xf9a6...3c8d', amount: '2000', days: '365', apy: '12' },
+              { addr: '0x1e5b...d2a7', amount: '350', days: '30', apy: '6' },
+            ].map((item, i) => (
+              <div key={i} className="flex gap-12 text-sm font-mono items-center">
+                <span className="text-text-muted">{item.addr} staked {item.amount} XLM for {item.days} days • <span className="text-primary">+{item.apy}% APY</span></span>
+                <span className="text-text-muted">Yield claimed: 23.4 XLM • <span className="text-accent-fuchsia">Smart contract confirmed</span></span>
+                <span className="text-text-muted">Position unlocked: 1,000 XLM + 70 XLM yield withdrawn</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Section 3 — APY Calculator */}

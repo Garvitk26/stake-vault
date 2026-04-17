@@ -22,7 +22,7 @@ interface EventContextType {
 const EventContext = createContext<EventContextType | undefined>(undefined);
 
 const RPC_URL = process.env.NEXT_PUBLIC_SOROBAN_RPC || 'https://soroban-testnet.stellar.org';
-const CONTRACT_ID = process.env.NEXT_PUBLIC_CONTRACT_ID || '';
+const CONTRACT_ID = process.env.NEXT_PUBLIC_STAKING_CONTRACT_ID || '';
 
 export const EventProvider = ({ children }: { children: React.ReactNode }) => {
     const [events, setEvents] = useState<ContractEvent[]>([]);

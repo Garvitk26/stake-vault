@@ -1,6 +1,6 @@
 #![no_std]
 use soroban_sdk::{
-    contract, contractimpl, contracttype, symbol_short, token, Address, Env,
+    contract, contractimpl, contracttype, symbol_short, token, Address, Env, String
 };
 
 #[contracttype]
@@ -10,6 +10,8 @@ pub enum DataKey {
     PositionCount,
     NativeToken,
 }
+
+const NATIVE_TOKEN: &str = "CDLZFC3SYJYDZT7K67VZ75YJBMKBAV76MTCFCK5TMWTX6YTW3OESWIV5";
 
 #[contracttype]
 #[derive(Clone, Debug)]
@@ -27,15 +29,6 @@ pub struct StakingContract;
 
 #[contractimpl]
 impl StakingContract {
-    /// Initialize the contract with the native token address (XLM)
-    pub fn init(e: Env, native_token: Address) {
-        if e.storage().instance().has(&DataKey::NativeToken) {
-            panic!("Already initialized");
-        }
-        e.storage().instance().set(&DataKey::NativeToken, &native_token);
-        e.storage().instance().set(&DataKey::PositionCount, &0u32);
-    }
-
     pub fn stake(e: Env, staker: Address, amount: i128, lock_period: u32) -> u32 {
         staker.require_auth();
 
@@ -43,17 +36,13 @@ impl StakingContract {
             panic!("Amount must be positive");
         }
 
-        let native_token: Address = e
-            .storage()
-            .instance()
-            .get(&DataKey::NativeToken)
-            .expect("Not initialized");
+        let native_token = Address::from_string(&String::from_str(&e, NATIVE_TOKEN));
         
         // Transfer XLM from staker to contract
         let client = token::Client::new(&e, &native_token);
         client.transfer(&staker, &e.current_contract_address(), &amount);
 
-        let mut count: u32 = e.storage().instance().get(&DataKey::PositionCount).unwrap();
+        let mut count: u32 = e.storage().instance().get(&DataKey::PositionCount).unwrap_or(0);
         count += 1;
 
         let position = Position {
@@ -97,11 +86,7 @@ impl StakingContract {
             return 0;
         }
 
-        let native_token: Address = e
-            .storage()
-            .instance()
-            .get(&DataKey::NativeToken)
-            .expect("Not initialized");
+        let native_token = Address::from_string(&String::from_str(&e, NATIVE_TOKEN));
         
         let client = token::Client::new(&e, &native_token);
         client.transfer(&e.current_contract_address(), &staker, &actual_claim);
@@ -141,11 +126,7 @@ impl StakingContract {
         let remaining_yield = yield_to_claim - position.claimed_yield;
         let total_to_return = position.amount + remaining_yield;
 
-        let native_token: Address = e
-            .storage()
-            .instance()
-            .get(&DataKey::NativeToken)
-            .expect("Not initialized");
+        let native_token = Address::from_string(&String::from_str(&e, NATIVE_TOKEN));
         
         let client = token::Client::new(&e, &native_token);
         client.transfer(&e.current_contract_address(), &staker, &total_to_return);
@@ -175,11 +156,7 @@ impl StakingContract {
         // Return only the initial amount, no yield.
         let amount_to_return = position.amount;
 
-        let native_token: Address = e
-            .storage()
-            .instance()
-            .get(&DataKey::NativeToken)
-            .expect("Not initialized");
+        let native_token = Address::from_string(&String::from_str(&e, NATIVE_TOKEN));
         
         let client = token::Client::new(&e, &native_token);
         client.transfer(&e.current_contract_address(), &staker, &amount_to_return);
