@@ -118,6 +118,16 @@ npm run dev
 3. Click "Stake on Soroban".
 4. Approve in Freighter → transaction confirmed and rewards begin accumulating.
 
+### Step 9 — Build Smart Contract
+```bash
+stellar contract build
+```
+
+### Step 10 — Deploy to Testnet (Optional)
+```bash
+stellar contract deploy --wasm target/wasm32v1-none/release/staking.wasm --source YOUR_SEED --network testnet
+```
+
 ## 📁 Project Structure
 ```
 /app                 → Next.js App Router root
@@ -130,6 +140,9 @@ npm run dev
 /lib
   stellar.ts         ← Core Stellar/Soroban SDK logic
   soroban.ts         ← Smart contract interaction layer
+/contracts
+  /staking           → Soroban Rust contract source code
+    /src/lib.rs      ← Staking logic implementation
 ```
 
 ## 🔒 Security
