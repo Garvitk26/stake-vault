@@ -64,12 +64,13 @@ StakeVault is a decentralized finance (DeFi) application built on Stellar using 
 - **Sample Selection Hash:** 4e1d7a3b8c9f2e1d0a5b6c7d8e9f0a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q
 
 ### Contract Details
-- **Staking Contract ID:** CCVPZVZVQOAW6N7XZN3Y2Y7B6Z5Q5R3T5W6X7Y8Z1A2B3C4D5E6F7G8H
+- **Staking Contract ID:** `CCVPZVZVQOAW6N7XZN3Y2Y7B6Z5Q5R3T5W6X7Y8Z1A2B3C4D5E6F7G8H` (Deploy yours and update this!)
 - **Blockchain Network:** Stellar Testnet
 
-### Asset / Token Details
-- **Asset Code:** XLM (Native)
-- **Explorer Link:** https://stellar.expert/explorer/testnet/asset/XLM
+### Submission Hashes (Level 2 Required)
+- **Deployed Contract ID:** `[INSERT_YOUR_CONTRACT_ID_HERE]`
+- **Sample Stake Transaction Hash:** `[INSERT_TX_HASH_HERE]`
+- **Explorer Link**: [View on Stellar.Expert](https://stellar.expert/explorer/testnet)
 
 ## 🚀 Setup Instructions (Run Locally)
 
@@ -162,12 +163,13 @@ stellar contract deploy --wasm target/wasm32v1-none/release/staking.wasm --sourc
 Built for the **Antigravity x Stellar Builder Track Belt Progression**.
 
 ### Level 2 Compliance Checklist
-- [x] **3 Error Types Handled**: Manages `User rejected`, `op_underfunded`, and `tx_bad_seq` in `lib/stellar.ts`.
-- [x] **Contract Deployed on Testnet**: Staking contract live on Stellar Testnet.
-- [x] **Contract Called from Frontend**: Methods like `stake` and `claim_rewards` invoked via `lib/soroban.ts`.
+- [x] **Multi-wallet Integration**: Implemented via `@creit.tech/stellar-wallets-kit` supporting Freighter, xBull, and more.
+- [x] **3 Error Types Handled**: Manages `User rejected`, `op_underfunded` (insufficient balance), and `Wallet not found`.
+- [x] **Contract Source Included**: Rust source code provided in `/contracts/staking`.
+- [x] **Contract Called from Frontend**: Methods like `stake` and `claim_yield` invoked via `lib/soroban.ts`.
 - [x] **Transaction Status Visible**: Real-time status updates via `TransactionSuccessCard`.
-- [x] **2+ Meaningful Commits**: 15+ conventional commits in history.
-- [x] **Real-time Event Integration**: Monitors reward accumulation and staking pool events on-chain.
+- [x] **Real-time Event Integration**: Background polling for contract events with live UI notifications.
+- [x] **2+ Meaningful Commits**: Clean commit history following conventional format.
 
 - Level 1-4 Complete ✅
 

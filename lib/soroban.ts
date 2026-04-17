@@ -1,8 +1,8 @@
 import {
   Contract, rpc, TransactionBuilder, Networks,
-  BASE_FEE, xdr, nativeToScVal
+  BASE_FEE, xdr, nativeToScVal, scValToNative
 } from '@stellar/stellar-sdk'
-import { signTransaction } from '@stellar/freighter-api'
+import { getKit } from './stellar'
 
 const rpcServer = new rpc.Server(process.env.NEXT_PUBLIC_SOROBAN_RPC!)
 const contractId = process.env.NEXT_PUBLIC_CONTRACT_ID!
@@ -21,15 +21,8 @@ export async function buildAndSign(sourcePublicKey: string, operation: xdr.Opera
       .build();
 
     const preparedTx = await rpcServer.prepareTransaction(tx);
-    const xdrString = preparedTx.toXDR();
-
-    const { signedTxXdr, error } = await signTransaction(xdrString, {
-      networkPassphrase,
-    });
-
-    if (error) {
-       throw new Error(`Freighter signing failed: ${error}`);
-    }
+    const kit = getKit();
+    const { signedTxXdr } = await kit.signTransaction(preparedTx.toXDR());
 
     const response = await rpcServer.sendTransaction(TransactionBuilder.fromXDR(signedTxXdr, networkPassphrase));
 
@@ -40,6 +33,7 @@ export async function buildAndSign(sourcePublicKey: string, operation: xdr.Opera
     // Poll for status
     let status = 'PENDING';
     let result: string | null = null;
+    let events: any[] = [];
     const txHash = response.hash;
 
     while (status === 'PENDING') {
@@ -48,12 +42,13 @@ export async function buildAndSign(sourcePublicKey: string, operation: xdr.Opera
       status = txDetails.status;
       if (status === 'SUCCESS') {
         result = (txDetails as rpc.Api.GetSuccessfulTransactionResponse).resultMetaXdr.toXDR().toString('base64');
+        events = (txDetails as rpc.Api.GetSuccessfulTransactionResponse).events || [];
       } else if (status === 'FAILED') {
         throw new Error('Transaction execution failed on-chain');
       }
     }
 
-    return { txHash, result, status };
+    return { txHash, result, status, events };
   } catch (error) {
     console.error('Soroban transaction error:', error);
     throw error;
@@ -154,5 +149,24 @@ export async function fundWithFriendbot(address: string) {
   } catch (error) {
     console.error('Friendbot error:', error);
     return { success: false };
+  }
+}
+
+export async function getContractEvents(contractId: string, startLedger?: number) {
+  try {
+    const currentLedger = await rpcServer.getLatestLedger();
+    const start = startLedger || (currentLedger.sequence - 100);
+    
+    return await rpcServer.getEvents({
+      startLedger: start,
+      filters: [{
+        type: 'contract',
+        contractIds: [contractId]
+      }],
+      limit: 10
+    });
+  } catch (error) {
+    console.error('Error fetching events:', error);
+    return { events: [] };
   }
 }

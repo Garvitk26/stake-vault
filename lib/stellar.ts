@@ -9,11 +9,16 @@ import {
   Keypair
 } from '@stellar/stellar-sdk'
 import { 
-  isConnected, 
-  getPublicKey, 
-  getNetworkDetails,
-  signTransaction 
-} from '@stellar/freighter-api'
+  StellarWalletsKit, 
+  WalletNetwork, 
+  SupportedWallet 
+} from '@creit.tech/stellar-wallets-kit'
+import { Buffer } from 'buffer'
+
+// Ensure Buffer is available globally for Stellar SDK
+if (typeof window !== 'undefined' && !window.Buffer) {
+  window.Buffer = Buffer as any
+}
 
 const HORIZON_URL = process.env.NEXT_PUBLIC_STELLAR_HORIZON 
   || 'https://horizon-testnet.stellar.org'
@@ -22,49 +27,23 @@ const server = new Horizon.Server(HORIZON_URL)
 
 // ── 1. WALLET SETUP ──────────────────────────────────────────
 
-export async function isFreighterInstalled(): Promise<boolean> {
-  const result = await isConnected();
-  return !result.error && result.isConnected;
-}
+// ── 2. WALLET HELPERS ──────────────────────────────────────────
 
-export async function isFreighterConnected(): Promise<boolean> {
-  const result = await isConnected();
-  return !result.error && result.isConnected;
-}
-
-export async function getFreighterNetwork(): Promise<string> {
-  try {
-    const details = await getNetworkDetails();
-    if (details.networkPassphrase === Networks.PUBLIC) return 'PUBLIC';
-    if (details.networkPassphrase === Networks.TESTNET) return 'TESTNET';
-    if (details.networkPassphrase === Networks.FUTURENET) return 'FUTURENET';
-    return 'UNKNOWN';
-  } catch {
-    return 'UNKNOWN';
-  }
-}
-
-// ── 2. WALLET CONNECT / DISCONNECT ───────────────────────────
-
-export async function connectFreighter(): Promise<{
-  publicKey: string
-  network: string
-}> {
-  const installed = await isFreighterInstalled();
-  if (!installed) throw new Error('Freighter not installed');
-
-  try {
-    const publicKey = await getPublicKey();
-    const network = await getFreighterNetwork();
-    if (network !== 'TESTNET') throw new Error('Please switch Freighter to Stellar Testnet');
-    return { publicKey, network };
-  } catch (error: any) {
-    if (error.message.includes('User rejected')) throw new Error('User rejected connection');
-    throw error;
-  }
+export function getKit(): StellarWalletsKit {
+  return new StellarWalletsKit({
+    network: WalletNetwork.TESTNET,
+    allowedWallets: [
+      SupportedWallet.FREIGHTER,
+      SupportedWallet.ALBEDO,
+      SupportedWallet.XBULL,
+      SupportedWallet.HANA,
+    ],
+  })
 }
 
 export function disconnectWallet(): { success: boolean } {
+  localStorage.removeItem('stellar_address')
+  localStorage.removeItem('connected_wallet')
   return { success: true };
 }
 
@@ -193,6 +172,17 @@ export async function getTransactionByHash(txHash: string): Promise<{
 }
 
 export function parseStellarError(error: any): string {
+  const message = error.message || String(error);
+  
+  // High-level wallet errors
+  if (message.includes('User rejected') || message.includes('rejected by user')) {
+    return 'Transaction rejected by user in wallet';
+  }
+  
+  if (message.includes('not found') || message.includes('No wallet extension')) {
+    return 'Wallet extension not found. Please install Freighter or xBull.';
+  }
+
   const resultCodes = error.response?.data?.extras?.result_codes;
   const mainCode = resultCodes?.transaction;
   const opCode = resultCodes?.operations?.[0];
@@ -203,8 +193,8 @@ export function parseStellarError(error: any): string {
     'tx_bad_seq': 'Transaction sequence error. Please try again.',
     'op_low_reserve': 'Your wallet needs more XLM to meet the minimum reserve',
     'tx_insufficient_fee': 'Transaction fee too low. Please try again.',
+    'op_not_authorized': 'Contract not authorized for this operation',
   }
 
-  if (error.message === 'User rejected') return 'Transaction rejected in Freighter';
-  return errorMap[opCode] || errorMap[mainCode] || error.message || 'An unexpected Stellar error occurred';
+  return errorMap[opCode] || errorMap[mainCode] || message || 'An unexpected Stellar error occurred';
 }
